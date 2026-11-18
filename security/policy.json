@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "required_analyses": [
+    "secret_detection",
+    "sca",
+    "sast",
+    "iac",
+    "dast"
+  ],
+  "secret_detection": {
+    "block_on_any_finding": true
+  },
+  "sca": {
+    "block_when_fix_available": true
+  },
+  "sast": {
+    "blocking_severities": ["ERROR"]
+  },
+  "iac": {
+    "blocking_severities": ["HIGH", "CRITICAL"]
+  },
+  "dast": {
+    "blocking_risk_codes": [3],
+    "block_on_configured_fail": true
+  }
+}

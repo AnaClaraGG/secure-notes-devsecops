@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+.venv-incompleta
+__pycache__
+.pytest_cache
+tests
+security
+reports
+data
+.env
+README.md

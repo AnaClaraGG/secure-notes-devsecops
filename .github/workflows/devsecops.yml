@@ -2,7 +2,7 @@ name: DevSecOps
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, experimento/ine5429-menor-privilegio]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1
@@ -89,3 +90,16 @@ jobs:
           path: reports/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Resumir evidências do experimento
+        if: always()
+        run: python security/summarize_reports.py reports
+
+      - name: Conferir avisos da coleta de referência 4
+        if: ${{ always() && github.event.before == 'f562d817dfb3ab264042fe934f9bbfad22a716eb' && github.ref_name == 'experimento/ine5429-menor-privilegio' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 44403216521 -R "$GITHUB_REPOSITORY" -n security-reports-4 -D "$RUNNER_TEMP/coleta4"
+          python security/summarize_reports.py "$RUNNER_TEMP/coleta4"

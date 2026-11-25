@@ -121,7 +121,7 @@ docker run --rm \
   "$zap_image" \
   zap-api-scan.py \
   -t "$target/openapi.json" \
-  -f openapi \
+  -S -f openapi \
   -c /zap/wrk/zap-rules.conf \
   -J zap.json -r zap.html -w zap.md -T 10 \
   2>&1 | tee reports/zap-console.log

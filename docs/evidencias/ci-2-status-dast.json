@@ -1,0 +1,5 @@
+{
+  "category": "dast",
+  "tool_exit_code": 3,
+  "message": "Alvo DAST inacessível em http://127.0.0.1:8000; análise não foi considerada limpa"
+}

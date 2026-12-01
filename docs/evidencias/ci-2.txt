@@ -1,0 +1,19 @@
+GitHub Actions #2 • https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/44390978832/job/135132419897
+Commit f1711c5d51b94a2908544bceeced3e943ea080ac | Estado global failure | Início 2026-11-18T21:05:32Z
+Trechos do log do job, em ordem de emissão (UTC).
+
+2026-11-18T21:05:39.3006708Z Image: ubuntu-26.04
+2026-11-18T21:05:53.4301095Z ============================== 6 passed in 0.45s ===============================
+2026-11-18T21:05:57.9803081Z 9:05PM INF 2 commits scanned.
+2026-11-18T21:05:57.9804068Z 9:05PM INF no leaks found
+2026-11-18T21:06:03.8529986Z No known vulnerabilities found
+2026-11-18T21:06:26.8795650Z Ran 200 rules on 2 files: 0 findings.
+2026-11-18T21:06:44.4602822Z SECURITY_POLICY_DECISION: BLOCKED_OPERATIONAL_FAILURE
+2026-11-18T21:06:44.4622292Z Operational failures: 2
+2026-11-18T21:06:44.4642118Z Blocking findings: 0
+2026-11-18T21:06:44.4657409Z Warnings for review: 0
+2026-11-18T21:06:44.4664750Z Accepted exceptions: 0
+2026-11-18T21:06:44.4672820Z [OPERATIONAL] dast: código operacional inesperado 3
+2026-11-18T21:06:44.4673565Z [OPERATIONAL] dast: relatório ausente ou vazio: zap.json
+2026-11-18T21:06:44.4681930Z ##[error]Process completed with exit code 2.
+2026-11-18T21:06:45.6387305Z Artifact security-reports-2 has been successfully uploaded! Final size is 4210 bytes. Artifact ID is 14470032797

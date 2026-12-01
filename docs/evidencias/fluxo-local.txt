@@ -1,0 +1,5 @@
+POST /notes 201 application/json {"title": "Revisão", "content": "Conferir a política", "id": 1}
+GET /notes/1 200 application/json {"title": "Revisão", "content": "Conferir a política", "id": 1}
+Registro SQLite (1, 'Revisão', 'Conferir a política')
+/notes 200 application/json nosniff= None CORP= None cache-control= None
+/docs 200 text/html; charset=utf-8 nosniff= None CORP= None cache-control= None

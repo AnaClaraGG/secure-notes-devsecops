@@ -1,0 +1,7 @@
+SECURITY_POLICY_DECISION: BLOCKED_OPERATIONAL_FAILURE
+Operational failures: 2
+Blocking findings: 0
+Warnings for review: 0
+Accepted exceptions: 0
+[OPERATIONAL] dast: código operacional inesperado 3
+[OPERATIONAL] dast: relatório ausente ou vazio: zap.json

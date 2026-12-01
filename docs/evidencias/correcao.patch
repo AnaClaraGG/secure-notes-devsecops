@@ -1,0 +1,11 @@
+--- a/experimento/usuario/Dockerfile
++++ b/experimento/usuario/Dockerfile
+@@ -15,7 +15,7 @@
+ 
+ ENV DATABASE_PATH=/data/notes.db
+ 
+-USER root
++USER appuser
+ 
+ EXPOSE 8000
+ 

@@ -75,3 +75,9 @@ Ao final de cada execução, o GitHub Actions preserva por 30 dias:
 - relatório HTML e Markdown do ZAP;
 - resultado dos testes;
 - `policy-summary.json` com a decisão final e sua justificativa.
+
+## Relatório individual e experimento de IaC
+
+O [relatório em PDF](docs/relatorio.pdf) reúne as decisões do pipeline, o fluxo funcional e a análise dos sete avisos da coleta de referência. Também estão disponíveis o [fonte LaTeX](docs/relatorio.tex), os [registros selecionados](docs/evidencias/) e o [guia de conferência](docs/LEIA-ME.md).
+
+A [execução 5](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/45720279332) mostra o bloqueio real do Dockerfile experimental. A cópia corrigida está em `experimento/usuario/Dockerfile`. A execução remota dessa correção ainda está pendente.

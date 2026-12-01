@@ -1,0 +1,61 @@
+GitHub Actions #5 • https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/45720279332/job/139576588397
+Commit c3c7b6adfcff37461116f92184aac83d7b998030 | Estado global failure | Início 2026-11-25T23:18:07Z
+Após o segundo marcador «Decisão» começam os dados do artefato histórico da #4.
+
+2026-11-25T23:18:11.9356013Z Image: ubuntu-26.04
+2026-11-25T23:18:30.2766019Z ============================== 6 passed in 0.70s ===============================
+2026-11-25T23:18:32.9042782Z 11:18PM INF 5 commits scanned.
+2026-11-25T23:18:32.9044649Z 11:18PM INF no leaks found
+2026-11-25T23:18:40.3399932Z No known vulnerabilities found
+2026-11-25T23:18:57.7232014Z Ran 200 rules on 2 files: 0 findings.
+2026-11-25T23:20:08.5735927Z 2026-11-25 23:20:08,571 Number of Imported URLs: 5
+2026-11-25T23:20:11.6727645Z WARN-NEW: X-Content-Type-Options Header Missing [10021] x 4 
+2026-11-25T23:20:11.6730560Z WARN-NEW: Cross-Origin-Resource-Policy Header Missing or Invalid [90004] x 4 
+2026-11-25T23:20:11.6733621Z FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 2	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 118
+2026-11-25T23:20:12.7525150Z SECURITY_POLICY_DECISION: BLOCKED_BY_POLICY
+2026-11-25T23:20:12.7526101Z Operational failures: 0
+2026-11-25T23:20:12.7526911Z Blocking findings: 1
+2026-11-25T23:20:12.7527513Z Warnings for review: 5
+2026-11-25T23:20:12.7528185Z Accepted exceptions: 0
+2026-11-25T23:20:12.7528841Z [BLOCK] iac DS-0002 (HIGH): Image user should not be 'root'
+2026-11-25T23:20:12.7600914Z ##[error]Process completed with exit code 1.
+2026-11-25T23:20:14.4227121Z Artifact security-reports-5 has been successfully uploaded! Final size is 31264 bytes. Artifact ID is 15072525776
+2026-11-25T23:20:14.4841610Z Decisão BLOCKED_BY_POLICY
+2026-11-25T23:20:14.4865881Z blocking_findings iac DS-0002 HIGH Image user should not be 'root'
+2026-11-25T23:20:14.4885692Z warnings dast 90004 Low (Medium) Cross-Origin-Resource-Policy Header Missing or Invalid
+2026-11-25T23:20:14.4886964Z warnings dast 10021 Low (Medium) X-Content-Type-Options Header Missing
+2026-11-25T23:20:14.4900145Z warnings dast 100000 Informational (High) A Client Error response code was returned by the server
+2026-11-25T23:20:14.4901482Z warnings dast 10049 Informational (Medium) Non-Storable Content
+2026-11-25T23:20:14.4902570Z warnings dast 10049 Informational (Medium) Storable and Cacheable Content
+2026-11-25T23:20:14.4906334Z Dependências [('fastapi', '0.165.0'), ('uvicorn', '0.54.0'), ('annotated-doc', '0.0.7'), ('anyio', '4.16.0'), ('click', '8.5.1'), ('h11', '0.16.0'), ('idna', '3.20'), ('opentelemetry-api', '1.45.2'), ('pydantic', '2.14.4'), ('pydantic-core', '2.50.5'), ('annotated-types', '0.8.0'), ('starlette', '1.10.0'), ('typing-extensions', '4.16.0'), ('typing-inspection', '0.4.5')]
+2026-11-25T23:20:14.4908728Z IaC Dockerfile {'Successes': 27, 'Failures': 0}
+2026-11-25T23:20:14.4909766Z IaC experimento/usuario/Dockerfile {'Successes': 26, 'Failures': 1}
+2026-11-25T23:20:14.4910618Z Arquivos SAST ['app/__init__.py', 'app/main.py']
+2026-11-25T23:20:14.4927875Z Registros de segredo 0
+2026-11-25T23:20:14.4928302Z HTTP GET /health 200 4
+2026-11-25T23:20:14.4928696Z HTTP GET /notes 200 1
+2026-11-25T23:20:14.4930250Z HTTP GET /notes/{id} 404 1
+2026-11-25T23:20:14.4930673Z HTTP GET /openapi.json 200 2
+2026-11-25T23:20:14.4931089Z HTTP POST /notes 201 1
+2026-11-25T23:20:15.7644597Z Decisão APPROVED
+2026-11-25T23:20:15.7646003Z warnings dast 40014 Low (Low) Cross Site Scripting Weakness (Persistent in JSON Response)
+2026-11-25T23:20:15.7647374Z warnings dast 90004 Low (Medium) Cross-Origin-Resource-Policy Header Missing or Invalid
+2026-11-25T23:20:15.7648459Z warnings dast 10021 Low (Medium) X-Content-Type-Options Header Missing
+2026-11-25T23:20:15.7649577Z warnings dast 100000 Informational (High) A Client Error response code was returned by the server
+2026-11-25T23:20:15.7650751Z warnings dast 10049 Informational (Medium) Non-Storable Content
+2026-11-25T23:20:15.7651746Z warnings dast 10049 Informational (Medium) Storable and Cacheable Content
+2026-11-25T23:20:15.7652694Z warnings dast 10104 Informational (Medium) User Agent Fuzzer
+2026-11-25T23:20:15.7655584Z Dependências [('fastapi', '0.165.0'), ('uvicorn', '0.54.0'), ('annotated-doc', '0.0.7'), ('anyio', '4.16.0'), ('click', '8.5.1'), ('h11', '0.16.0'), ('idna', '3.20'), ('opentelemetry-api', '1.45.2'), ('pydantic', '2.14.3'), ('pydantic-core', '2.50.4'), ('annotated-types', '0.8.0'), ('starlette', '1.10.0'), ('typing-extensions', '4.16.0'), ('typing-inspection', '0.4.5')]
+2026-11-25T23:20:15.7658223Z IaC Dockerfile {'Successes': 27, 'Failures': 0}
+2026-11-25T23:20:15.7659004Z Arquivos SAST ['app/__init__.py', 'app/main.py']
+2026-11-25T23:20:15.7659727Z Registros de segredo 0
+2026-11-25T23:20:15.7660299Z HTTP GET /health 200 24
+2026-11-25T23:20:15.7660887Z HTTP GET /notes 200 54
+2026-11-25T23:20:15.7661471Z HTTP GET /notes/{id} 200 17
+2026-11-25T23:20:15.7662088Z HTTP GET /notes/{id} 404 2
+2026-11-25T23:20:15.7662723Z HTTP GET /openapi.json 200 22
+2026-11-25T23:20:15.7663366Z HTTP POST /health 405 3
+2026-11-25T23:20:15.7663954Z HTTP POST /notes 201 406
+2026-11-25T23:20:15.7664504Z HTTP POST /notes 422 22
+2026-11-25T23:20:15.7665281Z HTTP POST /notes/{id} 405 3
+2026-11-25T23:20:15.7665896Z HTTP POST /openapi.json 405 3

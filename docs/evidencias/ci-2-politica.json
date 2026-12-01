@@ -1,0 +1,16 @@
+{
+  "decision": "BLOCKED_OPERATIONAL_FAILURE",
+  "operational_failures": [
+    {
+      "category": "dast",
+      "reason": "código operacional inesperado 3"
+    },
+    {
+      "category": "dast",
+      "reason": "relatório ausente ou vazio: zap.json"
+    }
+  ],
+  "blocking_findings": [],
+  "warnings": [],
+  "accepted_exceptions": []
+}

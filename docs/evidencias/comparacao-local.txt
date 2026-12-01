@@ -1,0 +1,6 @@
+Comparação local após a correção.
+A primeira linha da cópia é um comentário didático.
+SHA-256 das instruções do Dockerfile principal: a8c60d17f6e6c0a3cf18e9657624f2fc2e764592e0647162e14291c4e2cecedc
+SHA-256 da cópia corrigida a partir da segunda linha: a8c60d17f6e6c0a3cf18e9657624f2fc2e764592e0647162e14291c4e2cecedc
+Última instrução USER em ambos os arquivos: USER appuser
+Resultado: conteúdo idêntico. Esta comparação não executa o Trivy.

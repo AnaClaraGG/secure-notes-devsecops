@@ -1,0 +1,21 @@
+GitHub Actions #3 • https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/44400175698/job/135140739400
+Commit 05ca23804e681375e8d34016c384efa08ab1d740 | Estado global success | Início 2026-11-18T21:18:56Z
+Trechos do log do job, em ordem de emissão (UTC).
+
+2026-11-18T21:18:59.7896538Z Image: ubuntu-26.04
+2026-11-18T21:19:18.4766928Z ============================== 6 passed in 0.52s ===============================
+2026-11-18T21:19:20.7052679Z 9:19PM INF 3 commits scanned.
+2026-11-18T21:19:20.7055004Z 9:19PM INF no leaks found
+2026-11-18T21:19:28.8234160Z No known vulnerabilities found
+2026-11-18T21:19:45.9649324Z Ran 200 rules on 2 files: 0 findings.
+2026-11-18T21:20:57.0460041Z 2026-11-18 21:20:57,044 Number of Imported URLs: 5
+2026-11-18T21:22:09.9449177Z WARN-NEW: X-Content-Type-Options Header Missing [10021] x 4 
+2026-11-18T21:22:09.9452989Z WARN-NEW: Cross Site Scripting Weakness (Persistent in JSON Response) [40014] x 2 
+2026-11-18T21:22:09.9455322Z WARN-NEW: Cross-Origin-Resource-Policy Header Missing or Invalid [90004] x 4 
+2026-11-18T21:22:09.9459017Z FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 3	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 117
+2026-11-18T21:22:10.6541688Z SECURITY_POLICY_DECISION: APPROVED
+2026-11-18T21:22:10.6542293Z Operational failures: 0
+2026-11-18T21:22:10.6542782Z Blocking findings: 0
+2026-11-18T21:22:10.6543263Z Warnings for review: 7
+2026-11-18T21:22:10.6543766Z Accepted exceptions: 0
+2026-11-18T21:22:11.6705923Z Artifact security-reports-3 has been successfully uploaded! Final size is 46147 bytes. Artifact ID is 14470574673

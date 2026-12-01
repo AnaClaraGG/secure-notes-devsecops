@@ -1,6 +1,6 @@
 # Conferência do trabalho individual
 
-O relatório é fornecido em PDF e em LaTeX. No ZIP, a pasta `configuracao-ci-5/` contém a aplicação, o workflow e todos os seus auxiliares exatamente como na execução bloqueada, inclusive a cópia estática de teste. A pasta `correcao-local/` contém o único arquivo a substituir nessa revisão. `evidencias/` reúne os registros selecionados. No diretório de trabalho local, o arquivo corrigido fica em `experimento/usuario/Dockerfile` e os registros em `docs/evidencias/`.
+O relatório é fornecido em PDF e em LaTeX. No ZIP, a pasta `configuracao-ci-5/` contém a aplicação, o workflow e todos os seus auxiliares exatamente como na execução bloqueada, inclusive a cópia estática de teste. A pasta `correcao-local/` contém a cópia corrigida do Dockerfile experimental, tal como analisada na execução 6. `evidencias/` reúne os registros selecionados. No diretório de trabalho local, o arquivo corrigido fica em `experimento/usuario/Dockerfile` e os registros em `docs/evidencias/`.
 
 ## Evidências existentes
 
@@ -10,8 +10,9 @@ O relatório é fornecido em PDF e em LaTeX. No ZIP, a pasta `configuracao-ci-5/
 | [3](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/44400175698) | Após a alteração da prontidão e da comunicação, a política aprova. |
 | [4](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/44403216521) | Referência da principal. A decisão final aprova com sete avisos. O resumo completo dos seus avisos, dependências e requisições também foi impresso ao final do job 5 a partir de seu artefato. |
 | [5](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/45720279332) | Trivy aponta DS-0002 HIGH na cópia de teste e o avaliador retorna 1. O job falhou. A cópia com root serviu apenas à análise estática. |
+| [6](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/46569686979) | Revalidação integral na principal. Dois arquivos detectados pelo Trivy, seis testes aprovados, zero bloqueios e sete avisos. O job terminou com sucesso. |
 
-A correção local troca `USER root` por `USER appuser`. O arquivo `comparacao-local.txt` confirma a equivalência das instruções com o Dockerfile principal previamente aprovado. A nova execução do CI sobre a correção segue pendente. O arquivo `ci-5.txt` inclui dois blocos com títulos “Decisão”. O primeiro corresponde à execução 5 e o segundo à recuperação do artefato histórico da execução 4.
+A correção troca `USER root` por `USER appuser`. O arquivo `comparacao-local.txt` confirma a equivalência das instruções com o Dockerfile principal previamente aprovado. O registro `ci-6.txt` reúne os trechos da análise e a decisão final após a correção. A configuração completa está na [revisão analisada](https://github.com/AnaClaraGG/secure-notes-devsecops/tree/b90d831908c8eb378191cd90082ea2b95363b81a). O arquivo `ci-5.txt` inclui dois blocos com títulos “Decisão”. O primeiro corresponde à execução 5 e o segundo à recuperação do artefato histórico da execução 4.
 
 ## Repetir a análise IaC em diretórios temporários
 
@@ -69,8 +70,8 @@ read -r -p 'Diretório absoluto dos relatórios extraídos da execução 5: ' or
 )
 ```
 
-Para confirmar a revalidação **integral** na branch do experimento, a próxima execução deve analisar a versão corrigida com o mesmo workflow e as cinco ferramentas. Conferir o alvo efetivamente analisado no JSON do Trivy, a ausência de DS-0002 e a decisão global em `policy-summary.json`. Outras vulnerabilidades conhecidas ou mudanças nas bases podem alterar a decisão de uma coleta futura.
+Para conferir a revalidação integral, abra a [execução 6](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/46569686979). No passo do Trivy, confira os dois arquivos de configuração detectados. No passo final, confira a decisão de aprovação e as contagens. O artefato dessa execução permite inspecionar o resultado de cada alvo no JSON do Trivy. Nas duas revisões, o script de IaC, a política, o avaliador e a lista de exceções têm o mesmo conteúdo. As somas SHA-256 desses arquivos estão em `evidencias/controles-iac.txt`. A execução 5 usou DAST passivo e a 6 usou o perfil da principal. Os avisos de DAST devem ser interpretados conforme essa diferença.
 
 ## Reexecutar os testes e compilar o PDF
 
-Na pasta `configuracao-ci-5/`, criar um ambiente Python, instalar `requirements-dev.txt` e rodar `python -m pytest -q`. A suíte usa SQLite temporário e inclui o fluxo POST seguido de GET. Para compilar o relatório, executar `latexmk -pdf -interaction=nonstopmode -halt-on-error relatorio.tex` a partir da pasta que contém o fonte. O documento é autossuficiente.
+Na pasta `configuracao-ci-5/`, criar um ambiente Python, instalar `requirements-dev.txt` e rodar `python -m pytest -q`. A suíte usa SQLite temporário e inclui o fluxo POST seguido de GET. Para compilar o relatório, executar `latexmk -pdf -interaction=nonstopmode -halt-on-error relatorio.tex` a partir da pasta que contém o fonte. O fonte e o brasão devem estar no mesmo diretório, como na raiz do ZIP.

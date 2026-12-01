@@ -80,4 +80,4 @@ Ao final de cada execução, o GitHub Actions preserva por 30 dias:
 
 O [relatório em PDF](docs/relatorio.pdf) reúne as decisões do pipeline, o fluxo funcional e a análise dos sete avisos da coleta de referência. Também estão disponíveis o [fonte LaTeX](docs/relatorio.tex), os [registros selecionados](docs/evidencias/) e o [guia de conferência](docs/LEIA-ME.md).
 
-A [execução 5](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/45720279332) mostra o bloqueio real do Dockerfile experimental. A cópia corrigida está em `experimento/usuario/Dockerfile`. A execução remota dessa correção ainda está pendente.
+A [execução 5](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/45720279332) mostra o bloqueio real do Dockerfile experimental. A cópia corrigida está em `experimento/usuario/Dockerfile`. Na [execução 6](https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/46569686979), o Trivy analisou novamente a configuração e o avaliador aprovou o job com zero achados bloqueantes e sete avisos para revisão.

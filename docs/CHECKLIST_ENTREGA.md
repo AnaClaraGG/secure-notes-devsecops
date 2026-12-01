@@ -3,7 +3,7 @@
 Este checklist acompanha os requisitos do trabalho e separa implementação,
 evidências experimentais, análise crítica e arquivos de entrega.
 
-**Atualização de 30/11/2026.** O [PDF](relatorio.pdf) e as [evidências](evidencias/) registram o incidente operacional real da execução 2, a recuperação nas execuções 3 e 4 e o bloqueio por política da execução 5. A correção do Dockerfile experimental está local. Falta a revalidação integral da versão corrigida. As capturas de tela e a simulação manual abaixo são opções de documentação. O relatório utiliza os logs e o incidente real.
+**Atualização de 01/12/2026.** O [PDF](relatorio.pdf) documenta o incidente operacional real da execução 2, a recuperação nas execuções 3 e 4 e o bloqueio por política na execução 5. Na principal, a execução 6 revalidou a cópia corrigida com a mesma regra de IaC e aprovou o job. Os [trechos selecionados](evidencias/ci-6.txt) registram a decisão e identificam o artefato publicado. A simulação manual, as capturas de tela e o arquivamento local de relatórios brutos são sugestões complementares de documentação.
 
 ## 1. Aplicação e ambiente
 
@@ -15,7 +15,7 @@ evidências experimentais, análise crítica e arquivos de entrega.
 - [x] Executar o container com usuário sem privilégios.
 - [x] Criar testes automatizados para o fluxo funcional.
 - [ ] Registrar no relatório o sistema operacional, versões de Python e Docker e plataforma de CI/CD.
-- [ ] Identificar no relatório o commit exato usado como versão final analisada.
+- [x] Identificar no relatório o commit exato usado como versão final analisada.
 - [x] Demonstrar no relatório o fluxo `POST /notes` seguido de `GET /notes/{id}`.
 
 ## 2. Execução válida das cinco categorias
@@ -61,7 +61,7 @@ evidências experimentais, análise crítica e arquivos de entrega.
 ## 5. Ciclo obrigatório: detectar, bloquear, corrigir e revalidar
 
 - [x] Criar uma branch de experimento, sem tornar a `main` insegura.
-- [x] Introduzir uma condição IaC intencional, segura e identificada, como executar o container com `USER root`.
+- [x] Introduzir uma condição IaC intencional, segura e identificada, com a cópia estática declarando `USER root`.
 - [x] Executar o pipeline com o Dockerfile inseguro.
 - [x] Confirmar o achado do Trivy e sua severidade.
 - [x] Confirmar que a decisão global é `BLOCKED_BY_POLICY`, e não aprovada.
@@ -69,9 +69,9 @@ evidências experimentais, análise crítica e arquivos de entrega.
 - [x] Registrar o commit vulnerável e a URL da execução.
 - [x] Capturar o trecho do Dockerfile vulnerável e o log do bloqueio.
 - [x] Restaurar `USER appuser` sem alterar ou desabilitar a regra do Trivy.
-- [ ] Executar novamente o pipeline com a correção.
-- [ ] Confirmar que o achado deixou de existir.
-- [ ] Confirmar que a mesma política e o mesmo controle continuam ativos.
+- [x] Executar novamente o pipeline com a correção.
+- [x] Confirmar que o achado deixou de existir.
+- [x] Confirmar que a mesma política e o mesmo controle continuam ativos.
 - [ ] Guardar o relatório e a decisão final da execução corrigida.
 - [x] Produzir um diff comparável do Dockerfile antes e depois.
 - [x] Explicar o impacto de executar a aplicação como root no container.
@@ -103,13 +103,13 @@ evidências experimentais, análise crítica e arquivos de entrega.
 
 - [x] Criar capa e identificação da disciplina e da estudante.
 - [x] Descrever aplicação, arquitetura, tecnologias e ambiente.
-- [ ] Identificar a versão final por commit.
+- [x] Identificar a versão final por commit.
 - [x] Apresentar tabela de cobertura das cinco categorias.
 - [x] Explicar configurações, alvos, evidências e limitações.
 - [x] Apresentar a política e justificar os critérios de bloqueio.
-- [ ] Apresentar a falha operacional controlada.
+- [x] Apresentar a falha operacional observada na execução 2 e o código de saída do avaliador.
 - [x] Apresentar o bloqueio real por violação da política.
-- [ ] Apresentar o ciclo antes e depois da correção.
+- [x] Apresentar o ciclo antes e depois da correção.
 - [x] Fazer análise crítica e priorização dos achados.
 - [x] Documentar exceções ou declarar que não foram utilizadas.
 - [x] Informar código reutilizado, fontes consultadas e uso de inteligência artificial.
@@ -134,7 +134,7 @@ evidências experimentais, análise crítica e arquivos de entrega.
 ## 10. Conferência final
 
 - [x] Executar `pytest -q` e confirmar todos os testes aprovados.
-- [ ] Confirmar uma execução final válida e aprovada do pipeline.
+- [x] Confirmar uma execução final válida e aprovada do pipeline.
 - [x] Confirmar que as evidências correspondem aos commits informados.
 - [x] Confirmar que o professor terá acesso ao repositório privado ou que o ZIP é autossuficiente.
 - [ ] Conferir o prazo no Moodle.
@@ -144,7 +144,7 @@ evidências experimentais, análise crítica e arquivos de entrega.
 ## Evidências mínimas a preservar
 
 1. Execução normal com as cinco análises válidas.
-2. Execução controlada com `BLOCKED_OPERATIONAL_FAILURE`.
+2. Execução com `BLOCKED_OPERATIONAL_FAILURE`.
 3. Execução insegura com `BLOCKED_BY_POLICY`.
 4. Execução posterior à correção, mantendo os controles ativos.
 

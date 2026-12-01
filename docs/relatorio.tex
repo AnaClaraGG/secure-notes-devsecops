@@ -1,65 +1,100 @@
+% INE5429 -- relatório individual. Compilar na pasta deste arquivo.
 \documentclass[12pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
-\usepackage{lmodern,microtype,booktabs,tabularx,array,fancyhdr,xcolor}
-\usepackage[top=2.1cm,bottom=2.1cm,left=2.35cm,right=2.35cm,headheight=17pt]{geometry}
-\usepackage{hyperref}
-\definecolor{azul}{HTML}{17435D}
-\hypersetup{colorlinks=true,urlcolor=azul,linkcolor=azul,pdftitle={Secure Notes: controles e evidências},pdfauthor={Ana Clara Gomes Guimarães}}
-\pagestyle{fancy}\fancyhf{}\lhead{\small INE5429 --- Segurança em Computação}\rhead{\small UFSC}\rfoot{\small\thepage}
-\linespread{1.07}\selectfont
-\setlength{\parindent}{0pt}\setlength{\parskip}{.5em}\renewcommand{\arraystretch}{1.2}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace,booktabs,graphicx,tabularx,xltabular,array,float}
+\usepackage[labelsep=colon]{caption}
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Secure Notes: integração e avaliação de um pipeline DevSecOps},
+  pdfauthor={Ana Clara Gomes Guimarães},pdfsubject={INE5429 -- Trabalho individual de Segurança em Computação}}
+\setstretch{1.5}
 \setlength{\emergencystretch}{2em}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\cod}[1]{\texttt{\detokenize{#1}}}
-\newcommand{\run}[2]{\href{https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/#2}{Execução \##1}}
-\newcommand{\titulo}[1]{\section*{\color{azul}#1}}
+\newcommand{\run}[2]{\href{https://github.com/AnaClaraGG/secure-notes-devsecops/actions/runs/#2}{execução \##1}}
+\newcommand{\fonte}[1]{\par\vspace{4pt}{\small Fonte: #1}}
 \begin{document}
-{\large Universidade Federal de Santa Catarina}\par
-Ciência da Computação \enspace / \enspace Trabalho individual\par\vspace{.3cm}
-{\LARGE\bfseries Secure Notes}\par
-{\Large Como o pipeline decide quando bloquear uma alteração}\par
-Ana Clara Gomes Guimarães \hfill Novembro de 2026
-\titulo{1. Aplicação e objetivo}
-O Secure Notes recebe um título e um conteúdo via HTTP, valida os campos e armazena a nota em SQLite. O experimento investiga como decidir pela aprovação de uma alteração quando a análise encontra um problema ou perde acesso ao alvo. O código e o histórico estão em \url{https://github.com/AnaClaraGG/secure-notes-devsecops}.
+\begin{titlepage}
+\centering
+\setstretch{1.15}
+\includegraphics[height=3.2cm]{brasao-ufsc.png}\par
+\vspace{0.6cm}
+UNIVERSIDADE FEDERAL DE SANTA CATARINA\\
+CENTRO TECNOLÓGICO\\
+DEPARTAMENTO DE INFORMÁTICA E ESTATÍSTICA\\
+CIÊNCIAS DA COMPUTAÇÃO\par
+\vspace{\stretch{1}}
+\textbf{Secure Notes: integração e avaliação de um pipeline DevSecOps}\par
+\vspace{0.4cm}
+Relatório do trabalho individual\par
+\vspace{\stretch{1}}
+INE5429 -- Segurança em Computação\\
+Ana Clara Gomes Guimarães\par
+\vspace{\stretch{1.5}}
+Florianópolis\\
+2026
+\end{titlepage}
+\tableofcontents
+\newpage
 
-\textbf{Ambiente.} A API utiliza FastAPI, Pydantic, Uvicorn e consultas SQL parametrizadas. O contêiner parte de \cod{python:3.13-slim}, executa como \cod{appuser} e grava em \cod{/data/notes.db}. O GitHub Actions usou Ubuntu 26.04 e Python 3.13.18. Na conferência local, um cliente HTTP em processo acessou a API em Python 3.12.3 sobre um banco temporário. As notas eram fictícias.
+\section{Introdução}\label{sec:intro}
 
-\textbf{Fluxo observado.} O envio do título “Revisão” e do conteúdo “Conferir a política” a \cod{POST /notes} devolveu HTTP 201 e o identificador 1. A consulta \cod{GET /notes/1} respondeu 200 com os mesmos campos. Uma consulta independente ao SQLite encontrou a mesma linha. Os seis testes passaram na CI e localmente. Três cobrem criação e leitura, título vazio (422) e nota inexistente (404). Outros três verificam a decisão da política com entradas sintéticas.
+O Secure Notes recebe um título e um conteúdo via HTTP, valida os campos e armazena a nota em SQLite. O objetivo do experimento foi verificar como a integração contínua distingue um aviso, uma violação da política e uma falha da própria análise. O caso de teste acompanha uma alteração no usuário do contêiner desde a detecção até a revalidação. O código e o histórico estão em \url{https://github.com/AnaClaraGG/secure-notes-devsecops}.
 
-\textbf{Versões e resultados globais.} Cada linha identifica uma execução real. A alteração local posterior à última linha está registrada na seção 4.
+\subsection{Aplicação e ambiente de execução}
+A API utiliza FastAPI, Pydantic, Uvicorn e consultas SQL parametrizadas. O contêiner parte de \cod{python:3.13-slim}, executa como \cod{appuser} e grava em \cod{/data/notes.db}. O GitHub Actions usou Ubuntu 26.04 e Python 3.13.18. Na conferência local, o cliente de testes chamou a API no mesmo processo Python (3.12.3), com um banco temporário. As notas eram fictícias.
 
+\subsection{Validação do fluxo de notas}
+O envio do título “Revisão” e do conteúdo “Conferir a política” a \cod{POST /notes} devolveu HTTP 201 e o identificador 1. A consulta \cod{GET /notes/1} respondeu 200 com os mesmos campos. Uma consulta independente ao SQLite encontrou a mesma linha. Os seis testes passaram na CI e localmente. Três cobrem criação e leitura, título vazio (422) e nota inexistente (404). Outros três verificam a decisão da política com entradas sintéticas.
+
+\subsection{Versões avaliadas}
+A Tabela~\ref{tab:versoes} identifica as revisões do projeto e a decisão global em cada caso. A versão corrigida usada na validação final foi \href{https://github.com/AnaClaraGG/secure-notes-devsecops/commit/b90d831908c8eb378191cd90082ea2b95363b81a}{\cod{b90d831}}, na branch principal.
+
+\begin{table}[H]
+\centering\small\setstretch{1.13}
+\caption{Execuções selecionadas do GitHub Actions}\label{tab:versoes}
 \begin{tabularx}{\linewidth}{@{}l l Y@{}}\toprule
 Execução e data & Commit & Resultado observado\\\midrule
-\run{2}{44390978832} · 18/11 & \cod{f1711c5} & DAST perdeu acesso ao alvo. O job retornou 2.\\
+\run{2}{44390978832} · 18/11 & \cod{f1711c5} & DAST perdeu acesso ao alvo. O avaliador retornou 2, e o job falhou.\\
 \run{3}{44400175698} · 18/11 & \cod{05ca238} & O DAST voltou a alcançar a API e a política aprovou.\\
 \run{4}{44403216521} · 18/11 & \cod{f562d81} & Referência da principal. Cinco análises, sete avisos e aprovação.\\
-\run{5}{45720279332} · 25/11 & \cod{c3c7b6a} & Caso intencional em branch isolada. Um achado IaC alto reprovou o job com saída 1.\\\bottomrule
+\run{5}{45720279332} · 25/11 & \cod{c3c7b6a} & Caso intencional em branch isolada. Um achado IaC alto reprovou o job com saída 1.\\
+\run{6}{46569686979} · 01/12 & \cod{b90d831} & Cópia corrigida. As cinco análises terminaram, e o job foi aprovado com sete avisos.\\\bottomrule
 \end{tabularx}
+\fonte{Histórico do workflow DevSecOps, novembro e dezembro de 2026.}
+\end{table}
 
+\section{Cobertura das cinco categorias}\label{sec:cobertura}
+Os scripts gravam um status por ferramenta e preservam relatórios em JSON. Na execução \#5, as cinco ferramentas entregaram resultados, inclusive o Trivy, cujo achado provocou o bloqueio. Na \#6, o Gitleaks percorreu seis commits, o Semgrep aplicou 200 regras a dois arquivos, o Trivy identificou dois arquivos de configuração e o ZAP importou cinco URLs. O pip-audit concluiu a análise sem indicar vulnerabilidades conhecidas.
 
-\newpage
-\titulo{2. Cobertura das cinco análises}
-Os scripts gravam um status por ferramenta e preservam relatórios em JSON. Na execução \#5, as cinco ferramentas entregaram resultados, inclusive aquela cujo achado provocou o bloqueio.
-
-\begin{tabularx}{\linewidth}{@{}p{2.95cm} Y Y@{}}\toprule
-Ferramenta & Alvo e evidência & Limitação\\\midrule
+{\small\setstretch{1.13}
+\begin{xltabular}{\linewidth}{@{}p{2.95cm} Y Y@{}}
+\caption{Cobertura e limites das cinco verificações}\label{tab:cobertura}\\
+\toprule Ferramenta & Alvo e evidência & Limitação\\\midrule\endfirsthead
+\multicolumn{3}{l}{\itshape Tabela \thetable{} (continuação)}\\
+\toprule Ferramenta & Alvo e evidência & Limitação\\\midrule\endhead
+\bottomrule\multicolumn{3}{@{}p{\linewidth}@{}}{\centering\small Fonte: Logs da \run{4}{44403216521} e da \run{5}{45720279332}.\par}\tabularnewline\endlastfoot
 Gitleaks 8.30.1 & Checkout com histórico completo. Examinou quatro commits na \#4 e cinco na \#5, sem detecções. & A análise cobre o histórico disponível e os padrões reconhecidos. Segredos fora do Git ficam fora do escopo.\\
-pip-audit 2.10.1 & Resolveu \cod{requirements.txt}. O inventário tem 14 pacotes em cada execução. Zero vulnerabilidades conhecidas reportadas. & A cobertura depende dos avisos publicados e da resolução naquele dia. Pacotes do sistema operacional e dependências exclusivas de teste ficam fora desse inventário.\\
+pip-audit 2.10.1 & Resolveu \cod{requirements.txt}. As coletas \#4 e \#5 registraram 14 pacotes cada. Zero vulnerabilidades conhecidas reportadas. & A cobertura depende dos avisos publicados e da resolução naquele dia. Pacotes do sistema operacional e dependências exclusivas de teste ficam fora desse inventário.\\
 Semgrep 1.185.0 & As coleções \cod{p/python} e \cod{p/security-audit} aplicaram 200 regras aos dois arquivos Python de \cod{app/}, sem achados. & Análise limitada ao código selecionado. Permissões por usuário e estados do banco exigem verificações adicionais.\\
 Trivy 0.76.2 & O modo \cod{config} verificou os Dockerfiles. Na \#5 o principal passou em 27 verificações e a cópia experimental falhou em uma. & O alvo é a configuração. As bibliotecas do sistema presentes na imagem exigiriam outra análise.\\
-OWASP ZAP 2.17.0 & Importou cinco URLs do OpenAPI e registrou respostas da API numa rede Docker própria. A seção 5 apresenta as rotas alcançadas. & A aplicação não possui autenticação. A coleta \#5 usou modo passivo após a importação, com menos interações que a \#4.\\\bottomrule
-\end{tabularx}
+OWASP ZAP 2.17.0 & Importou cinco URLs do OpenAPI e registrou respostas da API numa rede Docker própria. As rotas alcançadas constam da seção~\ref{sec:http}. & A aplicação não possui autenticação. A coleta \#5 usou modo passivo após a importação, com menos interações que a \#4.\\
+\end{xltabular}}
 
+\subsection{Versões das dependências auditadas}
+As dependências diretas foram FastAPI 0.165.0 e Uvicorn 0.54.0. Nas duas coletas apareceram annotated-doc 0.0.7, anyio 4.16.0, click 8.5.1, h11 0.16.0, idna 3.20, opentelemetry-api 1.45.2, annotated-types 0.8.0, starlette 1.10.0, typing-extensions 4.16.0 e typing-inspection 0.4.5. Pydantic passou de 2.14.3 para 2.14.4 e pydantic-core de 2.50.4 para 2.50.5 entre as execuções \#4 e \#5. Isso mostra como a resolução das dependências transitivas pode mudar mesmo quando as duas diretas estão fixadas. O inventário documenta os pacotes resolvidos pelo auditor. A instalação no contêiner ocorre separadamente.
 
-\textbf{Inventário SCA.} As dependências diretas foram FastAPI 0.165.0 e Uvicorn 0.54.0. Nas duas coletas apareceram annotated-doc 0.0.7, anyio 4.16.0, click 8.5.1, h11 0.16.0, idna 3.20, opentelemetry-api 1.45.2, annotated-types 0.8.0, starlette 1.10.0, typing-extensions 4.16.0 e typing-inspection 0.4.5. Pydantic passou de 2.14.3 para 2.14.4 e pydantic-core de 2.50.4 para 2.50.5 entre as execuções \#4 e \#5. Isso mostra como a resolução das dependências transitivas pode mudar mesmo quando as duas diretas estão fixadas. O inventário documenta os pacotes resolvidos pelo auditor. A instalação no contêiner ocorre separadamente.
-
-\newpage
-\titulo{3. Decisão de bloqueio e falha operacional}
+\section{Política de bloqueio e falhas operacionais}\label{sec:politica}
 O script \cod{evaluate_policy.py} lê os códigos e os JSONs de cada ferramenta. O avaliador retorna \textbf{0} para aprovação, \textbf{1} para violação e \textbf{2} para falha operacional. A falha operacional tem precedência caso os dois problemas coexistam. Os testes funcionais também participam da decisão. A etapa que arquiva as evidências executa inclusive em jobs reprovados.
 
-
+\begin{table}[H]
+\centering\small\setstretch{1.13}
+\caption{Critérios que reprovam a validação final}\label{tab:politica}
 \begin{tabularx}{\linewidth}{@{}p{2.96cm} Y@{}}\toprule
 Controle & Critério e justificativa no contexto do projeto\\\midrule
 Segredos & Qualquer detecção bloqueia até revisão. Uma credencial pode permanecer no histórico após sua remoção do arquivo atual.\\
@@ -68,67 +103,108 @@ Código & Severidade \cod{ERROR} bloqueia. Achados de outros níveis seguem para
 Infraestrutura & Configurações \cod{HIGH} e \cod{CRITICAL} bloqueiam. Para gravar notas, basta conceder ao processo acesso ao diretório do banco.\\
 DAST & Um achado alto ou uma regra \cod{FAIL} acionada bloqueia. As regras de injeção SQL e de comandos estão marcadas como \cod{FAIL}. Avisos sobre cabeçalhos são revisados conforme o consumidor das respostas.\\\bottomrule
 \end{tabularx}
+\fonte{\cod{security/policy.json}, \cod{security/zap-rules.conf} e avaliador do projeto.}
+\end{table}
 
+\subsection{Exceções e riscos aceitos}
+A lista em \cod{security/exceptions.json} está vazia. Os avisos permitidos seguem os limiares ordinários da política. Uma futura exceção registra categoria, achado, justificativa, risco residual, alcance, revisão e expiração. O avaliador associa a exceção à categoria e ao identificador. O campo de alcance é textual, o que limita a precisão quando uma regra possui ocorrências em vários arquivos.
 
-\textbf{Exceções.} A lista em \cod{security/exceptions.json} está vazia. Os avisos permitidos seguem os limiares ordinários da política. Uma futura exceção registra categoria, achado, justificativa, risco residual, alcance, revisão e expiração. O avaliador associa a exceção à categoria e ao identificador. O campo de alcance é textual, o que limita a precisão quando uma regra possui ocorrências em vários arquivos.
+\subsection{Falha operacional do DAST}
+Na \#2, a prontidão registrou alvo inacessível e faltou \cod{zap.json}. O avaliador registrou tanto o código 3 da etapa DAST como a ausência do relatório. A decisão foi \cod{BLOCKED_OPERATIONAL_FAILURE}, com saída 2 e zero achados bloqueantes. O commit \cod{05ca238} passou a conferir o estado do contêiner, consultar a prontidão internamente e conectar o scanner à API pela rede Docker. A \#3 voltou a importar o OpenAPI e terminou aprovada. Os dois JSONs da \#2 estão no pacote.
 
-\textbf{Incidente real.} Na \#2, a prontidão registrou alvo inacessível e faltou \cod{zap.json}. O avaliador registrou dois efeitos do mesmo incidente: código 3 na etapa DAST e ausência do relatório. A decisão foi \cod{BLOCKED_OPERATIONAL_FAILURE}, com saída 2 e zero achados bloqueantes. O commit \cod{05ca238} passou a conferir o estado do contêiner, consultar a prontidão internamente e conectar o scanner à API pela rede Docker. A \#3 voltou a importar o OpenAPI e terminou aprovada. Os dois JSONs da \#2 estão no pacote.
+\section{Análise crítica dos achados}\label{sec:analise}
 
-\newpage
-\titulo{4. Detecção, bloqueio e correção de IaC}
-\textbf{Hipótese.} Definir \cod{root} como usuário final de um contêiner deve acionar o controle de menor privilégio e reprovar a validação global. Para isolar a variável, a branch experimental acrescentou uma cópia estática em \cod{experimento/usuario/Dockerfile}. O DAST utilizou a imagem construída com o Dockerfile principal. A cópia serviu exclusivamente para análise de configuração.
+\subsection{Superfície HTTP alcançada}
+\label{sec:http}
+Na \#4, o servidor registrou 406 respostas 201 e 22 respostas 422 em \cod{POST /notes}, 54 respostas 200 em \cod{GET /notes}, além de 17 respostas 200 e duas 404 na consulta por ID. As contagens provêm do log de acesso da API durante o DAST e incluem as verificações de prontidão. Os códigos das rotas de notas confirmam que houve criação, leitura e rejeição de entradas.
 
-\textbf{Resultado no GitHub Actions.} Na \#5, o Trivy apontou \cod{DS-0002}, de severidade \cod{HIGH}, na cópia. O avaliador registrou \cod{BLOCKED_BY_POLICY} e retornou 1. O resumo tem um achado bloqueante, zero falhas operacionais, cinco avisos e zero exceções. O job terminou reprovado e preservou os relatórios.
+\subsection{Aplicabilidade, impacto e tratamento dos avisos}
+Na \#4, o ZAP resumiu três avisos no console. O JSON da mesma coleta continha também quatro registros informativos. A Tabela~\ref{tab:avisos} reúne os sete registros por regra.
 
+{\small\setstretch{1.04}
+\begin{xltabular}{\linewidth}{@{}p{3.65cm} Y@{}}
+\caption{Avisos registrados na execução de referência \#4}\label{tab:avisos}\\
+\toprule Regra e prioridade & Evidência, aplicabilidade e decisão\\\midrule\endfirsthead
+\multicolumn{2}{l}{\itshape Tabela \thetable{} (continuação)}\\
+\toprule Regra e prioridade & Evidência, aplicabilidade e decisão\\\midrule\endhead
+\bottomrule\multicolumn{2}{@{}p{\linewidth}@{}}{\centering\small Fonte: Artefato da execução \#4, recuperado na \run{5}{45720279332}, e conferência local das respostas HTTP.\par}\tabularnewline\endlastfoot
+40014 · texto persistido em JSON (revisar primeiro) & A API armazena texto e o devolve em \cod{application/json}. O ZAP atribuiu risco e confiança baixos. A execução em navegador não foi demonstrada. Manter o caso em revisão se um consumidor passar a inserir notas como HTML. Nesse cliente, renderizar o conteúdo como texto.\\
+10021 · ausência de \cod{nosniff} (baixa) & A resposta local de \cod{/notes} confirmou a ausência do cabeçalho. Aceitar temporariamente no laboratório e adicionar a proteção antes de expor a aplicação a navegadores, inclusive em \cod{/docs}.\\
+90004 · política de recursos entre origens (baixa) & A ausência de CORP também foi confirmada localmente. Aceitar no ambiente isolado e definir as origens consumidoras antes de publicar. O controle de acesso às notas precisa ser tratado separadamente.\\
+100000 · respostas 4xx (informativo) & O servidor registrou códigos 404, 405 e 422, compatíveis com ID ausente, método incompatível e entrada inválida. Os testes confirmam 404 e 422. Investigar se uma operação válida começar a falhar.\\
+10049 · duas observações sobre cache (informativas) & O ZAP registrou conteúdo armazenável e não armazenável. A rota local \cod{GET /notes} não declarou \cod{Cache-Control}. Para notas privadas, definir e testar \cod{no-store} nas rotas de dados e revisar o cache do proxy.\\
+10104 · variação do agente de usuário (informativo) & As evidências selecionadas não demonstram um defeito de autorização relacionado ao identificador do cliente. Rever se um gateway passar a variar conteúdo ou privilégios por esse cabeçalho.\\
+\end{xltabular}}
+
+\textbf{Limite da comparação.} A \#5 usou o modo passivo \cod{-S} após importar o OpenAPI. Houve uma criação (201), uma listagem (200) e uma consulta por ID inexistente (404). A diferença de cobertura impede atribuir a redução de sete para cinco avisos a uma correção de XSS. A API permite acesso sem login e sem separação de notas por proprietário. O escopo é o laboratório com dados fictícios.
+
+\section{Correção e revalidação do caso de menor privilégio}\label{sec:iac}
+
+\subsection{Caso de teste e condição introduzida}
+Definir \cod{root} como usuário final de um contêiner deve acionar o controle de menor privilégio e reprovar a validação global. Para isolar a variável, a branch experimental acrescentou uma cópia estática em \cod{experimento/usuario/Dockerfile}. O DAST utilizou a imagem construída com o Dockerfile principal. A cópia serviu exclusivamente para análise de configuração.
+
+\subsection{Detecção e bloqueio global}
+Na \#5, o Trivy apontou \cod{DS-0002}, de severidade \cod{HIGH}, na cópia. O avaliador registrou \cod{BLOCKED_BY_POLICY} e retornou 1. O resumo tem um achado bloqueante, zero falhas operacionais, cinco avisos e zero exceções. O job terminou reprovado e preservou os relatórios.
+
+\begin{table}[H]
+\centering\small\setstretch{1.13}
+\caption{Resultados do Trivy antes da correção}\label{tab:iac}
 \begin{tabularx}{\linewidth}{@{}Y l r r@{}}\toprule
 Alvo da execução \#5 & Último \cod{USER} & Sucessos & Falhas\\\midrule
 Dockerfile usado pela aplicação & \cod{appuser} & 27 & 0\\
 Cópia estática de teste & \cod{root} & 26 & 1\\\bottomrule
 \end{tabularx}
+\fonte{Resumo de evidências da \run{5}{45720279332}.}
+\end{table}
 
+\textbf{Impacto.} O achado é confirmado e aplicável à configuração da cópia de teste. Se a cópia fosse utilizada, a API passaria a ter privilégios de root dentro do contêiner. Uma falha da aplicação poderia afetar mais arquivos do que o necessário para operar o SQLite. O impacto no hospedeiro dependeria das permissões e recursos concedidos ao contêiner. Trata-se de um caso intencional, separado do arquivo usado pela aplicação.
 
-\textbf{Impacto.} A condição apontada pela ferramenta está presente no arquivo. Se a cópia fosse utilizada, a API passaria a ter privilégios de root dentro do contêiner. Uma falha da aplicação poderia afetar mais arquivos do que o necessário para operar o SQLite. O impacto no hospedeiro dependeria das permissões e recursos concedidos ao contêiner. Trata-se de um caso intencional, separado do arquivo usado pela aplicação.
-
-\textbf{Alteração local.} A conta \cod{appuser} já existe na imagem e tem acesso a \cod{/data}. A correção restabelece essa conta como usuário do processo.
+\subsection{Correção e nova execução}
+A conta \cod{appuser} já existe na imagem e tem acesso a \cod{/data}. A correção restabelece essa conta como usuário do processo.
 \begin{verbatim}
 --- a/experimento/usuario/Dockerfile
 +++ b/experimento/usuario/Dockerfile
 -USER root
 +USER appuser
 \end{verbatim}
-Após a alteração, a comparação das instruções mostrou equivalência byte a byte com o Dockerfile principal que passou nos 27 controles da \#5. A única linha adicional é um comentário de identificação. Os seis testes locais passaram. O patch preserva a alteração exata. A regra, a política, as exceções e o avaliador mantêm o conteúdo da execução bloqueada.
+Após a alteração, a cópia difere do Dockerfile principal apenas pelo comentário de identificação na primeira linha. O restante dos dois arquivos tem o mesmo SHA-256. O principal havia passado nas 27 verificações da \#5. Os seis testes locais passaram. O patch preserva a alteração exata. O script do Trivy, a política, a lista de exceções e o avaliador têm conteúdo idêntico nas duas revisões.
 
-\textbf{Estado da revalidação.} A correção está no diretório de trabalho. Ainda falta a decisão de uma nova execução das cinco etapas sobre a versão corrigida. A \#4 antecedeu a correção e a \#5 corresponde à versão bloqueada. Para encerrar o ciclo, o próximo resumo deve mostrar que \cod{DS-0002} desapareceu da cópia analisada e registrar a decisão global da política.
+Na \run{6}{46569686979}, o GitHub Actions executou as cinco categorias sobre a versão corrigida. O Trivy 0.76.2 registrou dois arquivos de configuração detectados. Os dois Dockerfiles da revisão usam \cod{USER appuser}. Com os mesmos limiares e a lista vazia de exceções, o avaliador informou \cod{APPROVED}, zero falhas operacionais, zero achados bloqueantes e sete avisos para revisão. O job terminou com sucesso e preservou o artefato \cod{security-reports-6}. O log da \#6 apresenta a contagem agregada de arquivos. A atribuição do resultado à cópia considera também o seu conteúdo na revisão analisada e a permanência do controle de IaC.
 
-\newpage
-\titulo{5. Cobertura HTTP e análise dos avisos}
-Na \#4, o servidor registrou 406 respostas 201 e 22 respostas 422 em \cod{POST /notes}, 54 respostas 200 em \cod{GET /notes}, além de 17 respostas 200 e duas 404 na consulta por ID. São requisições observadas durante a coleta, incluindo o preparo. Esses números evidenciam a criação, a leitura e a rejeição de dados. A importação das cinco URLs, isoladamente, seria evidência insuficiente.
+A mudança de cinco para sete avisos deve ser interpretada separadamente do resultado de IaC. O DAST da \#5 usou o modo passivo, enquanto a \#6 voltou a usar a configuração da branch principal. A conclusão sobre menor privilégio se apoia no diff do Dockerfile, na identidade dos controles de IaC e na decisão global observada nas duas execuções.
 
-O console do ZAP resumiu três tipos de aviso na \#4. O JSON avaliado pela política também contém quatro registros informativos, totalizando sete. As ocorrências da \#4 foram recuperadas de seu próprio artefato durante a \#5.
-
-\begin{tabularx}{\linewidth}{@{}p{3.65cm} Y@{}}\toprule
-Regra e prioridade & Evidência, aplicabilidade e decisão\\\midrule
-40014 · texto persistido em JSON (revisar primeiro) & A API armazena texto e o devolve em \cod{application/json}. O ZAP atribuiu risco e confiança baixos. A execução em navegador não foi demonstrada. Manter o caso em revisão se um consumidor passar a inserir notas como HTML. Nesse cliente, renderizar o conteúdo como texto.\\
-10021 · ausência de \cod{nosniff} (baixa) & A resposta local de \cod{/notes} confirmou a ausência do cabeçalho. Aceitar temporariamente no laboratório e adicionar a proteção antes de expor a aplicação a navegadores, inclusive em \cod{/docs}.\\
-90004 · política de recursos entre origens (baixa) & A ausência de CORP também foi confirmada localmente. Aceitar no ambiente isolado e definir as origens consumidoras antes de publicar. O controle de acesso às notas precisa ser tratado separadamente.\\
-100000 · respostas 4xx (informativo) & O servidor registrou códigos 404, 405 e 422, compatíveis com ID ausente, método incompatível e entrada inválida. Os testes confirmam 404 e 422. Investigar se uma operação válida começar a falhar.\\
-10049 · duas observações sobre cache (informativas) & O ZAP registrou conteúdo armazenável e não armazenável. A rota local \cod{GET /notes} não declarou \cod{Cache-Control}. Para notas privadas, definir e testar \cod{no-store} nas rotas de dados e revisar o cache do proxy.\\
-10104 · variação do agente de usuário (informativo) & As evidências selecionadas não demonstram um defeito de autorização relacionado ao identificador do cliente. Rever se um gateway passar a variar conteúdo ou privilégios por esse cabeçalho.\\\bottomrule
+\begin{table}[H]
+\centering\small\setstretch{1.13}
+\caption{Comparação das execuções do caso de menor privilégio}\label{tab:comparacao}
+\begin{tabularx}{\linewidth}{@{}Yll@{}}\toprule
+Evidência & Antes (\#5) & Depois (\#6)\\\midrule
+Usuário da cópia de teste & \cod{root} & \cod{appuser}\\
+Achados bloqueantes & 1 (IaC, \cod{DS-0002}) & 0\\
+Falhas operacionais & 0 & 0\\
+Exceções aplicadas & 0 & 0\\
+Decisão do avaliador & \cod{BLOCKED_BY_POLICY} & \cod{APPROVED}\\
+Estado global do job & Reprovado & Aprovado\\\bottomrule
 \end{tabularx}
+\fonte{Logs de política e conclusão dos jobs das execuções \#5 e \#6.}
+\end{table}
 
-\textbf{Limite da comparação.} A \#5 usou o modo passivo \cod{-S} após importar o OpenAPI. Houve uma criação (201), uma listagem (200) e uma consulta por ID inexistente (404). A redução de sete para cinco avisos entre coletas de cobertura diferente não demonstra correção de XSS. A API permite acesso sem login e sem separação de notas por proprietário. O escopo é o laboratório com dados fictícios.
+\section{Conclusão}\label{sec:conclusao}
+O pipeline respondeu de modo distinto aos dois casos que exigiam bloqueio. Na \#2, o ZAP perdeu acesso à API e o avaliador bloqueou a execução pela ausência de um resultado válido. Na \#5, a análise terminou e encontrou uma configuração de privilégios excessivos. Na \#6, a mesma política aprovou a revisão em que a cópia experimental passou a declarar \cod{appuser} como usuário do processo. Os sete avisos remanescentes continuam sujeitos à análise de contexto. Em particular, a ausência de autenticação restringe o uso avaliado a um laboratório com dados fictícios.
 
-\newpage
-\titulo{6. Reprodução, fontes e autoria}
-\textbf{Fluxo funcional.} A partir da raiz do projeto, instale \cod{requirements-dev.txt} em um ambiente virtual e execute \cod{python -m pytest -q}. O banco de teste é temporário. Os arquivos \cod{fluxo-local.txt} e \cod{pytest-local.txt} documentam a conferência realizada.
+\section{Fontes, autoria e reprodução}\label{sec:fontes}
 
-\textbf{Como conferir as decisões.} Abra a etapa final de política da \run{5}{45720279332} e localize o código 1 e o identificador do achado. Na etapa de resumo do mesmo job, procure o caminho do Dockerfile da cópia e a verificação que falhou. Na \run{2}{44390978832}, o resumo registra os dois indicadores do erro operacional e o código 2. A \run{4}{44403216521} fornece a referência aprovada.
+\subsection{Reprodução e conferência das evidências}
+A partir da raiz do projeto, instale \cod{requirements-dev.txt} em um ambiente virtual e execute \cod{python -m pytest -q}. O banco de teste é temporário. Os arquivos \cod{fluxo-local.txt} e \cod{pytest-local.txt} documentam a conferência realizada.
 
-\textbf{Pacote de reprodução.} O ZIP inclui a configuração efetivamente usada na \#5, o arquivo experimental corrigido, o patch e evidências selecionadas. O guia \cod{LEIA-ME.md} explica como comparar as versões e repetir o controle de IaC em uma pasta temporária. A execução independente do Trivy confirma o resultado daquela categoria. A revalidação integral requer também os demais relatórios e a conclusão da etapa final.
+\textbf{Como conferir as decisões.} Abra a etapa final de política da \run{5}{45720279332} e localize o código 1 e o identificador do achado. Na etapa de resumo do mesmo job, procure o caminho do Dockerfile da cópia e a verificação que falhou. Na \run{2}{44390978832}, o resumo registra os dois indicadores do erro operacional e o código 2. A \run{4}{44403216521} fornece a referência inicial. A \run{6}{46569686979} registra a aprovação após a correção.
 
-\textbf{Fontes técnicas.} As fontes primárias do experimento são as execuções identificadas, o \href{https://github.com/AnaClaraGG/secure-notes-devsecops/tree/c3c7b6adfcff37461116f92184aac83d7b998030}{código na revisão bloqueada}, o \href{https://avd.aquasec.com/misconfig/dockerfile/general/avd-ds-0002/}{catálogo da regra AVD-DS-0002} e a \href{https://www.zaproxy.org/docs/docker/api-scan/}{documentação do ZAP API Scan}. As ferramentas e suas regras são mantidas por \href{https://github.com/gitleaks/gitleaks}{Gitleaks}, \href{https://github.com/pypa/pip-audit}{PyPA}, \href{https://github.com/semgrep/semgrep}{Semgrep}, \href{https://github.com/aquasecurity/trivy}{Aqua Security} e \href{https://www.zaproxy.org/}{ZAP}.
+\textbf{Pacote de reprodução.} O ZIP inclui os arquivos de configuração da execução bloqueada, a correção, o patch e os trechos de log que sustentam a comparação. O repositório na revisão \href{https://github.com/AnaClaraGG/secure-notes-devsecops/tree/b90d831908c8eb378191cd90082ea2b95363b81a}{\cod{b90d831}} preserva a configuração integral da execução final. O guia \cod{LEIA-ME.md} explica como comparar as versões e repetir o controle de IaC em uma pasta temporária. A execução independente do Trivy confirma o resultado daquela categoria. A revalidação integral requer também os demais relatórios e a conclusão da etapa final.
 
-\textbf{Desenvolvimento e apoio de IA.} São específicos do trabalho a API de notas, a integração dos scanners, o avaliador da política, os testes e o caso didático de menor privilégio. Foram reutilizados frameworks, imagens, regras e ações mantidos pelos respectivos projetos. Houve apoio de ChatGPT/Codex na implementação e revisão, na preparação do experimento, na leitura dos artefatos e na redação em LaTeX. Os resultados quantitativos foram extraídos dos jobs identificados ou das verificações locais descritas.
+\clearpage
+\subsection{Fontes técnicas}
+As fontes primárias do experimento são as execuções identificadas, o \href{https://github.com/AnaClaraGG/secure-notes-devsecops/tree/c3c7b6adfcff37461116f92184aac83d7b998030}{código na revisão bloqueada}, o \href{https://avd.aquasec.com/misconfig/dockerfile/general/avd-ds-0002/}{catálogo da regra AVD-DS-0002} e a \href{https://www.zaproxy.org/docs/docker/api-scan/}{documentação do ZAP API Scan}. As ferramentas e suas regras são mantidas por \href{https://github.com/gitleaks/gitleaks}{Gitleaks}, \href{https://github.com/pypa/pip-audit}{PyPA}, \href{https://github.com/semgrep/semgrep}{Semgrep}, \href{https://github.com/aquasecurity/trivy}{Aqua Security} e \href{https://www.zaproxy.org/}{ZAP}.
 
-\textbf{Conclusão.} A falha de acesso ao alvo da \#2 e a detecção de uma configuração insegura na \#5 reprovaram o pipeline por motivos distintos, cada um com seu código e suas evidências. O achado IaC tem uma alteração corretiva de uma linha. A decisão do CI para essa revisão é a evidência que falta para comprovar a última etapa do ciclo.
+\subsection{Contribuições e uso de inteligência artificial}
+São específicos do trabalho a API de notas, a integração dos scanners, o avaliador da política, os testes e o caso didático de menor privilégio. Foram reutilizados frameworks, imagens, regras e ações mantidos pelos respectivos projetos. Houve apoio de ChatGPT/Codex na implementação e revisão, na preparação do experimento, na leitura dos artefatos e na redação em LaTeX. Os resultados quantitativos foram extraídos dos jobs identificados ou das verificações locais descritas.
+
 \end{document}

@@ -1,0 +1,13 @@
+Conferência dos controles de IaC e do caso experimental
+Antes:  execução 5, commit c3c7b6adfcff37461116f92184aac83d7b998030
+Depois: execução 6, commit b90d831908c8eb378191cd90082ea2b95363b81a
+
+Arquivos com conteúdo idêntico nas duas revisões. A soma SHA-256, calculada sobre os bytes de cada arquivo, vale para ambas.
+
+39016f25e74c27d723c34be195f65c53626d92b2f02a0d1dbadeaed070a3edb1  security/scripts/run-iac.sh
+8593e2a92780dfec48b5370a49b40224e059459e209848a6c265741ecf23ec10  security/policy.json
+81a515050e5d312ac4a453fa1bdaa999cfc11ad6a652659776bf5747c6b69168  security/exceptions.json
+7f0d1a98ffe26766c2805f484aa1183d33ad39352bc0448aa9916719edc9a73d  security/evaluate_policy.py
+a8c60d17f6e6c0a3cf18e9657624f2fc2e764592e0647162e14291c4e2cecedc  Dockerfile
+
+Na cópia experimento/usuario/Dockerfile, a única alteração foi a troca de USER root por USER appuser. O Dockerfile principal, comparado acima, permaneceu idêntico.
